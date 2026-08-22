@@ -17,6 +17,18 @@ class GatewayUrlTest {
     }
 
     @Test
+    fun bareIpv6HostsAreBracketedBeforeAddingConfiguredPort() {
+        assertEquals("ws://[2001:db8::1]:18789", GatewayUrl.displayUrl("2001:db8::1", "18789"))
+        assertEquals("ws://[2001:db8:0:0:0:0:0:1]:18888", GatewayUrl.displayUrl("2001:db8:0:0:0:0:0:1", "18888"))
+    }
+
+    @Test
+    fun bracketedIpv6HostsPreserveExplicitPorts() {
+        assertEquals("ws://[2001:db8::1]:19999", GatewayUrl.displayUrl("[2001:db8::1]:19999", "18789"))
+        assertEquals("ws://[2001:db8::1]:18789", GatewayUrl.displayUrl("[2001:db8::1]", "18789"))
+    }
+
+    @Test
     fun completeWebSocketUrlsAreNotRewritten() {
         assertEquals("wss://example.com/socket", GatewayUrl.displayUrl("wss://example.com/socket", "18789"))
         assertEquals("wss://example.com/socket?token=abc", GatewayUrl.displayUrl("wss://example.com/socket?token=abc", "18789"))

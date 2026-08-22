@@ -35,6 +35,19 @@ object GatewayUrl {
         value.startsWith("ws://", ignoreCase = true) ||
             value.startsWith("wss://", ignoreCase = true)
 
-    private fun appendPortIfMissing(value: String, port: String): String =
-        if (value.contains(Regex(":\\d+$"))) value else "$value:$port"
+    private fun appendPortIfMissing(value: String, port: String): String {
+        if (value.startsWith("[")) {
+            val closingBracket = value.indexOf(']')
+            if (closingBracket >= 0 && value.substring(closingBracket + 1).matches(Regex(":\\d+"))) {
+                return value
+            }
+            return "$value:$port"
+        }
+
+        if (value.count { it == ':' } >= 2) {
+            return "[$value]:$port"
+        }
+
+        return if (value.matches(Regex(".+:\\d+"))) value else "$value:$port"
+    }
 }
